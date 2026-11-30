@@ -32,7 +32,7 @@ written, unminified and unbundled.
 |---|---|
 | Name | Comes from `_locales/*/messages.json` (`extName`): "Boksa — Markdown Rich Copy" |
 | Add-on URL | `boksa` (if taken: `boksa-markdown-rich-copy`) |
-| Summary | Comes from `extDescription`: "Copy selected Markdown as rich HTML with the page's own styles intact." |
+| Summary | `Copy selected Markdown as rich HTML with the page's own styles intact.` (the English `extDescription`; paste only the sentence) |
 | Description | The English text below |
 | This add-on is experimental | No |
 | Requires payment, non-free services or software | No |
@@ -165,8 +165,8 @@ To test: open any rendered Markdown page (for example https://github.com/sungju/
 
 | Field | Value |
 |---|---|
-| Icon | `store/icon-128.png` (or let AMO use the manifest icon) |
+| Icon | Upload `store/icon-128.png` under Images: AMO does not take the manifest icon and shows a puzzle piece until you do |
 | Screenshots | `store/screenshot-1-copy-en.jpg` to `-5-options-en.jpg`, in order (1280×800). They show rendered pages, not browser chrome, so they hold for Firefox too |
 | Homepage | https://github.com/sungju/boksa-extension |
-| Tags | markdown, clipboard, copy, rich text |
+| Tags | None. AMO only offers a fixed list (ad blocker, dark mode, privacy, search, …) and none of it fits Boksa |
 | Korean listing | Switch the locale to 한국어 and paste the Korean description; screenshots: the `-ko` files |

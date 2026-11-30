@@ -10,6 +10,7 @@ Boksa runs in Chrome and Firefox from the same source.
 |---|---|---|
 | Version | 109 or later | 140 or later |
 | From a store | the Chrome Web Store (search for "Boksa") | addons.mozilla.org, once Mozilla has reviewed it |
+| Signed download | none needed | a signed `.xpi` from [GitHub Releases](https://github.com/sungju/boksa-extension/releases/latest) (see [Install the signed download](#install-the-signed-download-in-firefox)) |
 | From source | load the folder as it is; nothing to build | build the Firefox package with one command, then load it |
 | A source install survives a browser restart | yes | no, unless the package is signed (see [Keeping it installed](#keeping-it-installed-in-firefox)) |
 | Guide | [Install in Chrome](#install-in-chrome) | [Install in Firefox](#install-in-firefox) |
@@ -44,6 +45,20 @@ The folder that directly contains `manifest.json` is the **source folder**. It i
    file URLs**. Chrome keeps that off until you turn it on. If your Markdown viewer is itself an extension, it
    may need the same setting. Reload any Markdown files that are already open.
 7. Open the puzzle-piece (Extensions) menu and pin **Boksa**, to copy with a button as well as the shortcut.
+
+### Install the signed download in Firefox
+
+Mozilla has signed this file, so release Firefox keeps it installed across restarts. Nothing needs to be built.
+
+1. Open [the latest release](https://github.com/sungju/boksa-extension/releases/latest) and download
+   `boksa-firefox-<version>.xpi` under **Assets**. Firefox saves it to your Downloads folder instead of
+   installing it, because GitHub serves it as a plain download.
+2. Open `about:addons`, click the gear menu, choose **Install Add-on From File…** and pick the `.xpi`. (Dragging
+   the file onto a Firefox window does the same.)
+3. Click **Add** when Firefox asks, then follow [step 4](#4-allow-local-files) and [step 5](#5-pin-it) below.
+
+If you loaded Boksa as a temporary add-on before, remove that one in `about:debugging` first: both have the same
+ID. A newer signed download installs over the old one the same way, and your options are kept.
 
 ### Install in Firefox
 
@@ -89,8 +104,8 @@ restart, repeat steps 2 and 3 and set the options again.
 Release Firefox installs an add-on permanently only if Mozilla has signed it:
 
 - **From addons.mozilla.org**, once the listing is live: install it there and it updates itself.
-- **A signed `.xpi`:** install it from `about:addons` → gear menu → **Install Add-on From File…**, then click
-  **Add**.
+- **A signed `.xpi`:** download it from [GitHub Releases](https://github.com/sungju/boksa-extension/releases/latest)
+  and install it as in [Install the signed download](#install-the-signed-download-in-firefox).
 - **Firefox Developer Edition or Nightly** (and, by Mozilla's older notes, ESR) can install an unsigned
   package: in `about:config` set `xpinstall.signatures.required` to `false`, then use **Install Add-on From
   File…** with the ZIP. This turns off signature checks for every add-on in that browser, and company policy may
