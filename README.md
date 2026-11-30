@@ -4,54 +4,122 @@ A Manifest V3 extension for Chrome and Firefox that copies a selection of render
 
 ## Install
 
-Boksa runs in **Chrome 109 or later** and **Firefox 140 or later**, from the same source.
+Boksa runs in Chrome and Firefox from the same source.
 
-- [Chrome](#chrome): load the source folder as it is. Nothing to build.
-- [Firefox](#firefox): build the Firefox package with one command, then load it.
+| | Chrome | Firefox |
+|---|---|---|
+| Version | 109 or later | 140 or later |
+| From a store | the Chrome Web Store (search for "Boksa") | addons.mozilla.org, once Mozilla has reviewed it |
+| From source | load the folder as it is; nothing to build | build the Firefox package with one command, then load it |
+| A source install survives a browser restart | yes | no, unless the package is signed (see [Keeping it installed](#keeping-it-installed-in-firefox)) |
+| Guide | [Install in Chrome](#install-in-chrome) | [Install in Firefox](#install-in-firefox) |
 
-Both start the same way. Get the source into a folder you will keep:
+A store install updates itself and needs none of the steps below. The steps are for installing from source.
+Do not run a store copy and a source copy side by side: they are separate extensions with separate settings, and
+they compete for the same shortcut. Then see [Check that it works](#check-that-it-works) and
+[Updating](#updating).
+
+### Get the source
 
 ```sh
 git clone https://github.com/sungju/boksa-extension.git
 ```
 
-Without Git, choose **Code → Download ZIP** on [GitHub](https://github.com/sungju/boksa-extension) and unzip it. If you were given a `boksa-<version>.zip`, unzip that instead. The browser runs Boksa from that folder, so do not move or delete it afterwards.
+Without Git, choose **Code → Download ZIP** on [GitHub](https://github.com/sungju/boksa-extension) and unzip it.
+If you were given a `boksa-<version>.zip`, unzip that instead. Keep the folder where it is: the browser runs
+Boksa from it (Chrome) or you build from it (Firefox).
 
-### Chrome
+The folder that directly contains `manifest.json` is the **source folder**. It is `boksa-extension` from Git,
+`boksa-extension-main` from GitHub's ZIP, and `boksa` from a `boksa-<version>.zip`.
+
+### Install in Chrome
 
 1. Enter `chrome://extensions` in Chrome's address bar.
-2. Turn on **Developer mode** in the top right.
+2. Turn on **Developer mode** in the top right. The **Load unpacked** button appears only after this.
 3. Click **Load unpacked**.
-4. Choose the folder that directly contains `manifest.json`, not the ZIP or a parent folder. It is `boksa-extension` from Git, `boksa-extension-main` from GitHub's ZIP, and `boksa` from a `boksa-<version>.zip`.
-5. On the extension's **Details** page, turn on **Allow access to file URLs**.
-6. If your Markdown viewer also needs file URL access, turn on the same setting for it. Reload any Markdown files that are already open.
-7. Pin Boksa from Chrome's puzzle-piece extensions menu to copy with a button as well.
+4. Choose the source folder, not the ZIP or a parent folder. Choosing the wrong one gives a "Manifest file is
+   missing" error.
+5. The **Boksa** card appears. Make sure its switch is on.
+6. To copy from local `file:///` Markdown files, click **Details** on the card and turn on **Allow access to
+   file URLs**. Chrome keeps that off until you turn it on. If your Markdown viewer is itself an extension, it
+   may need the same setting. Reload any Markdown files that are already open.
+7. Open the puzzle-piece (Extensions) menu and pin **Boksa**, to copy with a button as well as the shortcut.
 
-**To update:** run `git pull` in the folder (or replace its files with the new ZIP's), then press Boksa's reload button at `chrome://extensions`.
+### Install in Firefox
 
-### Firefox
+Firefox does not load a source folder the way Chrome does. It loads a **Firefox package**, which differs from the
+Chrome files only in `manifest.json`.
 
-You also need [Node.js](https://nodejs.org) to build the Firefox package. It installs nothing else.
+#### 1. Build the Firefox package
+You need [Node.js](https://nodejs.org) (any current version; check with `node --version`) and the `zip`
+command, which macOS and Linux include. Nothing else is installed. In the source folder, run:
 
-1. In the source folder, build the package:
+```sh
+npm run package:firefox
+```
 
-   ```sh
-   npm run package:firefox
-   ```
+It prints `built boksa-firefox-<version>.zip (unpacked copy in dist/firefox)`. You can load either the ZIP or
+`dist/firefox/manifest.json`. If someone gave you a `boksa-firefox-<version>.zip`, skip this step.
 
-   This writes an unpacked copy in `dist/firefox/` and `boksa-firefox-<version>.zip`. The code is the same as Chrome's; only the manifest differs.
-2. Enter `about:debugging#/runtime/this-firefox` in Firefox's address bar.
-3. Click **Load Temporary Add-on…** and choose `dist/firefox/manifest.json`.
-4. To copy from local `file:///` pages, open `about:addons` → **Boksa** → **Permissions** and allow access to local files if Firefox lists it. Reload any Markdown files that are already open.
-5. Pin Boksa from Firefox's puzzle-piece extensions menu (gear icon → **Pin to Toolbar**) to copy with a button as well.
+#### 2. Open the debugging page
+Type `about:debugging#/runtime/this-firefox` in the address bar and press Return. (Or open `about:debugging` and
+click **This Firefox** on the left.)
 
-A temporary add-on is removed when Firefox quits, so repeat steps 2–3 after each restart. Release Firefox keeps only add-ons signed by Mozilla: for a permanent install, use the signed version from [addons.mozilla.org](https://addons.mozilla.org) once it is listed there, or a signed `.xpi`. The listing material is in `store/amo-listing.md`.
+#### 3. Load the package
+1. Under **Temporary Extensions**, click **Load Temporary Add-on…**.
+2. Choose the ZIP, or `manifest.json` inside `dist/firefox/`. Do not choose the `manifest.json` in the source
+   folder: its background script is set up the Chrome way, which Firefox does not run.
+3. A **Boksa** entry appears under Temporary Extensions, with **Reload** and **Remove** buttons. Its Extension ID
+   is `boksa@sungju.github.io`.
 
-**To update:** run `git pull` (or replace the files), run `npm run package:firefox` again, then press **Reload** on Boksa's card in `about:debugging`.
+#### 4. Allow local files
+To copy from local `file:///` Markdown files, open `about:addons`, click **Boksa**, then the **Permissions** tab,
+and allow access to local files if Firefox lists it. Firefox decides for itself whether to show a local `.md`
+file or offer to download it. Reload any Markdown files that are already open.
 
-### After updating, in either browser
+#### 5. Pin it
+Click the puzzle-piece (Extensions) button on the toolbar, then the gear next to **Boksa** → **Pin to Toolbar**.
+The shortcut works without pinning.
 
-Saved shortcut settings may remain, so **set Control+Shift+9 yourself on the shortcuts page after reloading** if it is not already. An extension cannot overwrite a shortcut you customised. To change only the shortcut, no reinstall is needed: see [Shortcut conflicts and changes](#shortcut-conflicts-and-changes).
+#### A temporary add-on goes away when Firefox quits
+Firefox removes a temporary add-on when it quits, and with it, most likely, your copy options. After each
+restart, repeat steps 2 and 3 and set the options again.
+
+#### Keeping it installed in Firefox
+Release Firefox installs an add-on permanently only if Mozilla has signed it:
+
+- **From addons.mozilla.org**, once the listing is live: install it there and it updates itself.
+- **A signed `.xpi`:** install it from `about:addons` → gear menu → **Install Add-on From File…**, then click
+  **Add**.
+- **Firefox Developer Edition or Nightly** (and, by Mozilla's older notes, ESR) can install an unsigned
+  package: in `about:config` set `xpinstall.signatures.required` to `false`, then use **Install Add-on From
+  File…** with the ZIP. This turns off signature checks for every add-on in that browser, and company policy may
+  lock the setting. Decide whether that is acceptable before doing it.
+
+### Check that it works
+
+1. Open any rendered Markdown page, for example this repository on GitHub.
+2. Select a few lines, or nothing to copy the whole page.
+3. Press **Control+Shift+9** (on macOS the real Control key, not Command), or click the Boksa button.
+4. A green "Copied with styles" message appears, and the button shows `OK` for a few seconds.
+5. Paste into a rich-text editor with ⌘V / Ctrl+V. The colours, fonts and code highlighting come along.
+
+If the button shows `!`, hover over it to read the error. If nothing happens on a `file:///` page, check the
+file access setting (Chrome step 6, Firefox step 4). If the key does nothing, another app or extension may own
+it: see [Shortcut conflicts and changes](#shortcut-conflicts-and-changes).
+
+### Updating
+
+- **Store installs** update themselves.
+- **Chrome from source:** run `git pull` in the source folder (or unzip the new ZIP over it), then press Boksa's
+  reload button (↻) at `chrome://extensions`. Your options are kept.
+- **Firefox from source:** run `git pull` and `npm run package:firefox` again. If Boksa is still loaded, press
+  **Reload** on its entry in `about:debugging`; otherwise load it as in step 3. A signed `.xpi` is updated by
+  installing the new one from file.
+
+A shortcut you set yourself stays set after an update, and an extension cannot overwrite it. If Control+Shift+9
+stops working after an update, set it again (see
+[Shortcut conflicts and changes](#shortcut-conflicts-and-changes)).
 
 ## Usage
 
