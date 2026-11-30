@@ -23,6 +23,21 @@ There is nothing to build: Chrome (109 or later) loads the source folder as it i
 
 Chrome runs Boksa from that folder, so do not move or delete it afterwards.
 
+## Firefox
+
+The same source also builds a Firefox package (Firefox 140 or later). Only the manifest differs: Firefox runs the background script as an event page and needs an add-on ID.
+
+```sh
+npm run package:firefox
+```
+
+This writes `boksa-firefox-<version>.zip` and an unpacked copy in `dist/firefox/`.
+
+- **Try it (until Firefox restarts):** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `dist/firefox/manifest.json` or the ZIP. Firefox removes a temporary add-on when it quits.
+- **Keep it installed:** release Firefox only installs signed add-ons. Upload the ZIP to [addons.mozilla.org](https://addons.mozilla.org/developers/) to have it signed, either listed or as an unlisted (self-distributed) add-on, then open the signed `.xpi` in Firefox.
+- **Shortcuts:** the keys are the same. To change them, use **Change keyboard shortcuts** in Boksa's options, or `about:addons` → gear menu → **Manage Extension Shortcuts**.
+- **Local files:** in `about:addons` → Boksa → **Permissions**, allow access to local files if Firefox lists it. Firefox decides for itself whether to show a local `.md` file or offer to download it.
+
 ## Usage
 
 1. Render the Markdown in a Markdown viewer or similar. Select the **rendered text**, not the source editor. With nothing selected, the whole page is copied and the cursor stays where it was.
@@ -235,6 +250,7 @@ Clipboard transport is mocked in the tests. Running the shortcut in an installed
 ## Files
 
 - `manifest.json`: Manifest V3, permissions, shortcuts, icons
+- `tools/build-firefox.cjs`: writes the Firefox package from the same files
 - `background.js`: handles the shortcut and button, shows success and errors
 - `copy.js`: extracts the selection, inlines styles, writes the clipboard
 - `_locales/en`, `_locales/ko`: every string a user sees

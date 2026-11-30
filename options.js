@@ -81,6 +81,9 @@ document.getElementById('reset').addEventListener('click', async () => {
 });
 
 // chrome:// pages cannot be opened from a link, only through the tabs API.
+// Firefox refuses that page and its own about:addons alike, but has a call
+// that opens its shortcut editor instead.
 document.getElementById('shortcuts').addEventListener('click', () => {
-  chrome.tabs.create({url: 'chrome://extensions/shortcuts'});
+  if (chrome.commands?.openShortcutSettings) chrome.commands.openShortcutSettings();
+  else chrome.tabs.create({url: 'chrome://extensions/shortcuts'});
 });

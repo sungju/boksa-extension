@@ -18,6 +18,7 @@
     "icons": "node tools/make-icons.cjs",
     "package": "rm -rf dist && mkdir -p dist/boksa && cp -R manifest.json background.js color.js copy.js options.html options.js README.md PRIVACY.md LICENSE icons _locales dist/boksa/ && cd dist && zip -qr ../boksa-$npm_package_version.zip boksa && echo \"built boksa-$npm_package_version.zip\"",
     "package:store": "npm run package && cd dist/boksa && zip -qr ../../boksa-store-$npm_package_version.zip . && echo \"built boksa-store-$npm_package_version.zip (manifest at archive root, for Web Store upload)\"",
+    "package:firefox": "node tools/build-firefox.cjs",
     "store-assets": "node tools/make-store-assets.cjs"
   },
   "devDependencies": {
