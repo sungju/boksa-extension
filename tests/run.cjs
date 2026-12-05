@@ -564,8 +564,10 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
     async r => {
       const blocks = await inspect(r.html, `return [...root.querySelectorAll('p, pre')].map(e => e.localName === 'pre'
         ? 'code:' + e.textContent : e.textContent.replace(/\\u00a0/g, '_').trim())`);
-      // The unindented code blocks follow their steps; numbering is kept.
-      assert.deepEqual(blocks, ['1._Create the file:', 'code:[Unit]\nDescription=x', '2._Enable the service:', 'code:systemctl daemon-reload', 'after']);
+      // The unindented code blocks follow their steps; numbering is kept, and
+      // an empty line goes between blocks as in the portal target.
+      assert.deepEqual(blocks, ['1._Create the file:', '', 'code:[Unit]\nDescription=x', '', '2._Enable the service:', '',
+        'code:systemctl daemon-reload', '', 'after']);
     });
 
   // MarkdownLens-style markup: emphasis as styled spans, inline code in the
@@ -605,9 +607,11 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
       const shape = await inspect(r.html, `return [...root.querySelectorAll('p, h2, pre')]
         .map(e => e.localName + (/ql-indent-(\\d)/.exec(e.className)?.[1] ?? '') + ':' + e.textContent.replace(/\\u00a0/g, '_').trim())`);
       assert.deepEqual(shape, [
-        'p:•_Recommended: run:', 'p1:bash', 'pre1:sudo yum install x', 'p1:This package is the suite.',
-        // Code right after a list belongs to its last item.
-        'pre1:top level', 'p:Loose text', 'h2:Reference'
+        'p:•_Recommended: run:', 'p1:bash', 'p:', 'pre1:sudo yum install x', 'p:', 'p1:This package is the suite.', 'p:',
+        // Code right after a list belongs to its last item. An empty line
+        // goes between blocks, as in the portal target; the editor adds the
+        // one above the h2 itself.
+        'pre1:top level', 'p:', 'p:Loose text', 'h2:Reference'
       ]);
     });
 
@@ -826,18 +830,35 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
         async r => {
           const {blanks, added} = await quillBlanks(r.html, host);
           assert.deepEqual(added.filter(pair => /BLANK|div:f/.test(pair)), []);
-          assert.equal(blanks, target === 'portal' ? 8 : 4);
+          assert.equal(blanks, 9);
         });
-      if (target === 'portal') await optioned(`portal: no empty line is added next to headings and lists (editor p margin ${host})`, {target},
+      await optioned(`${target}: one empty line above a heading under text, none added by the editor (editor p margin ${host})`, {target},
         `<style>body{line-height:28px}p,ul{margin:20px 0}li{margin:60px 0}h2{margin:48px 0 24px}pre,blockquote{margin:26px 0}</style><div id="target">
-         <h2>Head</h2><p>one</p><p>two</p><h2>Next</h2><p>a</p><pre><code>cmd</code></pre><h2>Third</h2><p>x</p><ul><li>item</li></ul><p>after</p>
-         <h2>Four</h2><blockquote><p>q1</p></blockquote><blockquote><p>q2</p></blockquote><h2>Five</h2><p>End.</p></div>`,
+         <h2>Head</h2><p>one</p><p>two</p><h1>Next</h1><p>a</p><pre><code>cmd</code></pre><h2>Third</h2><p>x</p><ul><li>item</li></ul><p>after</p>
+         <h1>Four</h1><blockquote><p>q1</p></blockquote><blockquote><p>q2</p></blockquote><h2>Five</h2><p>End.</p></div>`,
         async r => {
           const {blanks, added} = await quillBlanks(r.html, host);
           assert.deepEqual(added, []);
-          assert.equal(blanks, 4);
+          assert.equal(blanks, 6);
+          // Neither viewer gives a heading space above it (Salesforce never,
+          // the portal not for the first heading of a level), so an h1 under
+          // text or code gets an empty line. Salesforce's editor writes one
+          // itself above an h2-h6 under text or code; under a quote, none.
+          const above = await inspect(r.html, `return [...root.querySelectorAll('h1, h2, h3')].map(h => h.textContent.trim() + ':' +
+            (h.previousElementSibling?.localName === 'p' && !h.previousElementSibling.textContent.trim() ? 'BLANK' : h.previousElementSibling?.localName ?? '-'))`);
+          assert.deepEqual(above, ['Head:-', 'Next:BLANK', 'Third:pre', 'Four:BLANK', 'Five:blockquote']);
         });
     }
+
+    // GitHub wraps every heading (and some paragraphs) in a div of its own.
+    await optioned(`${target}: a heading in a wrapper div still gets an empty line above it`, {target},
+      `<div id="target"><p>text</p><div class="markdown-heading"><h1>Head</h1></div><div><p>one</p></div><div><p>two</p></div>
+        <div class="markdown-heading"><h3>Sub</h3></div><p>y</p></div>`,
+      async r => {
+        const flat = await inspect(r.html, `return [...root.querySelectorAll('h1, h2, h3, p')].map(e => e.textContent.trim() || 'BLANK')`);
+        // The h3 gets its empty line from Salesforce's editor.
+        assert.deepEqual(flat, ['text', 'BLANK', 'Head', 'one', 'BLANK', 'two', 'Sub', 'y']);
+      });
 
     await optioned(`${target}: task lists use distinct boxes in a real list`, {target},
       `<div id="target"><ul><li><input type="checkbox" checked> Done <b>it</b></li><li><p><input type="checkbox"> <code>later</code></p></li><li>plain</li></ul></div>`,
@@ -1128,7 +1149,7 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
     async r => {
       const blocks = await inspect(r.html, `return [...root.querySelectorAll('h1, h2, h3, h4, p, pre')].map(e => e.localName === 'pre' ? 'code'
         : (e.textContent.trim() ? e.textContent.replace(/\\u00a0/g, ' ').trim() : 'BLANK'))`);
-      // No blank line next to a heading: the portal spaces headings itself.
+      // No blank line under a heading, which has space below it in the portal.
       assert.deepEqual(blocks, ['Question 1', 'Answer one.', 'BLANK', 'Answer two:', 'BLANK', '1. First', 'BLANK', 'code', 'BLANK', '2. Second', 'BLANK', 'We recommend.']);
       assert(!/data-boksa/.test(r.html));
     });
@@ -1174,10 +1195,11 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
         '0:2._Check the log:',
         // A second paragraph and the code start their own lines, one level in.
         '1:Evidence: /var/log',
-        '1:code:line one\n  line two',
+        // Code gets an empty line on each side, as in the portal target.
+        '0:', '1:code:line one\n  line two', '0:',
         '0:3._Next step',
         '1:◦_detail',
-        '0:after'
+        '0:', '0:after'
       ]);
     });
 
@@ -1276,7 +1298,8 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
       assert.equal(shape.breaks, 2, 'no trailing break');
       assert.equal(shape.text, 'Best regards,Sample NameJob, Team');
       assert(!/border/.test(shape.border), 'the cell must be borderless');
-      assert.deepEqual(shape.last, ['Please let us know.', 'one line'], 'a single-line paragraph stays a paragraph');
+      // One empty line on each side of the cell, which spaces it like a paragraph.
+      assert.deepEqual(shape.last, ['Please let us know.', '<br>', '<br>', 'one line'], 'a single-line paragraph stays a paragraph');
     });
 
   // Salesforce moves the second of two adjacent tables to the end.
@@ -1285,7 +1308,8 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
     async r => {
       const order = await inspect(r.html, `return [...root.querySelectorAll('table, p')].filter(e => !e.parentElement.closest('table'))
         .map(e => e.localName === 'p' ? (e.textContent.trim() || 'empty') : 'table')`);
-      assert.deepEqual(order, ['table', 'empty', 'table', 'Please let us know.']);
+      // Salesforce gives a table no space below, so text after it gets an empty line.
+      assert.deepEqual(order, ['table', 'empty', 'table', 'empty', 'Please let us know.']);
     });
 
   await optioned('generic: the edges of a heading are left alone', {},

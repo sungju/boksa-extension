@@ -1730,24 +1730,35 @@
       if (after && after.parentElement.closest('li') === item && !after.parentElement.closest('pre')) after.data = after.data.replace(/^\s+/, '');
     }
   }
-  // The portal draws paragraphs with no space between them, so blocks run
+  // Both viewers now draw paragraphs with no space between them (the
+  // portal, and Salesforce's saved comment since 2026-12), so blocks run
   // together. Quill writes a blank line as an empty paragraph, so one goes
   // between neighbouring blocks, except between lines that belong together
   // (the lines of a typed-out list, the fields of a converted table).
   const spacedBlocks = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'pre', 'ol', 'ul', 'table', 'blockquote']);
+  // Blocks that bring their own space below them. Measured on saved comments
+  // (2026-12-05): the portal gives h1-h6 10px, ol/ul 16px, table 16px and
+  // blockquote 20px; Salesforce gives h1-h6 and ol/ul 12px but a table none.
+  // (A Salesforce quote has its own box and margins, so it counts as spaced;
+  // a code block keeps its empty lines, as in the portal target.)
+  // Neither gives a heading space above it reliably: Salesforce never does,
+  // and the portal not for the first heading of each level in a comment
+  // (h1:first-of-type and so on), so a heading under text needs an empty line.
+  const ownSpaceBelow = portal ? /^(h[1-6]|ol|ul|table|blockquote)$/ : /^(h[1-6]|ol|ul|blockquote)$/;
   function spaceBlocks(root) {
     const isBlank = block => block.localName === 'p' && !block.textContent.trim() && block.querySelector('br');
     for (const block of [...root.querySelectorAll([...spacedBlocks].join(', '))]) {
       if (block.parentElement?.closest('li, ol, ul, blockquote, table') || isBlank(block)) continue;
-      const before = block.previousElementSibling;
-      if (!before || !spacedBlocks.has(before.localName)) continue;
+      // Seen through wrapper divs (GitHub puts each heading in one), as the
+      // editor sees it once the divs are gone.
+      const before = blockBefore(block, root);
+      if (before?.nodeType !== Node.ELEMENT_NODE || !spacedBlocks.has(before.localName)) continue;
       if (before.hasAttribute('data-boksa-tight') && block.hasAttribute('data-boksa-tight') && !block.hasAttribute('data-boksa-break')) continue;
-      // Headings bring their own space above and below in the portal, and
-      // lists, tables and quotes their own space below (measured on the
-      // portal: h2/h3 10px below, ol/ul 16px, table 16px, blockquote 20px,
-      // paragraphs none).
-      const spaced = /^h[1-6]$/.test(block.localName) || /^(h[1-6]|ol|ul|table|blockquote)$/.test(before.localName);
-      if (spaced) closeGap(before, block, root);
+      // Salesforce's editor writes an empty line of its own above an h2-h6
+      // that follows a paragraph or code (measured 2026-12-05), but not above
+      // an h1, so only an h1 gets one from here.
+      const editorSpaces = /^h[2-6]$/.test(block.localName) && /^(p|pre)$/.test(before.localName);
+      if (ownSpaceBelow.test(before.localName) || editorSpaces) closeGap(before, block, root);
       else if (!isBlank(before)) emptyLineBetween(before, block, root);
     }
   }
@@ -2100,7 +2111,8 @@
       wrapLooseText(wrapper);
       if (!portal) separateNeighbours(wrapper);
       salesforceFonts(wrapper);
-      if (portal) { untable(wrapper); separateNeighbours(wrapper); portalTags(wrapper); portalHeadings(wrapper); spaceBlocks(wrapper); }
+      if (portal) { untable(wrapper); separateNeighbours(wrapper); portalTags(wrapper); portalHeadings(wrapper); }
+      spaceBlocks(wrapper);
       // Before the colours, which write borders as text that must stay as written.
       plainSpans(wrapper);
       salesforceColors(wrapper);

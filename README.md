@@ -205,6 +205,7 @@ Copies in a shape made for Salesforce Lightning rich-text fields (based on Quill
 - Quotes stay quotes, which Salesforce draws with a grey bar and box. See [Richer elements](#richer-elements-in-both-salesforce-targets) below.
 - The header row of a data table has a heavier line under it, in place of its shading.
 - Text outside any paragraph gets a paragraph of its own, because Salesforce would merge it into the next block, such as a heading.
+- **Blank lines:** both the Salesforce saved comment (since December 2026) and the Customer Portal show paragraphs with no space between them, so an empty paragraph goes between blocks. A heading under text or code needs one too: Salesforce never puts space above a heading, and the portal leaves none above the first heading of each level in a comment. Boksa adds it above an h1; Salesforce's editor adds one itself above an h2 to h6 that follows text or code, so Boksa leaves those alone. The exceptions are typed-out list lines, the line under a heading, and the line after a list or quote, which have space below them on both sides. A table has space below it only in the portal, so in the Salesforce target the line after a table gets an empty paragraph too.
 
 ### Richer elements in both Salesforce targets
 
@@ -236,7 +237,6 @@ For Salesforce comments that are also shown in the Red Hat Customer Portal. The 
 - **Code blocks** use Salesforce's Code Block format (`<pre class="ql-syntax">`). URLs inside them become links on both sides.
 - **Strikethrough** is drawn by adding U+0336 (combining long stroke overlay) to each character instead of using a tag. The Salesforce editor turns every strikethrough into `<strike>`, which the portal shows as text.
 - **Paragraphs with line breaks** become ordinary paragraphs.
-- **Blank lines:** the portal shows paragraphs with no space between them, so an empty paragraph goes between blocks. The exceptions are typed-out list lines, either side of headings (which have their own margins), and after lists, tables and quotes that have a bottom margin.
 - **Headings** move up as far as one level, staying apart where they can: a document with `#`, `##` and `###` keeps h1, h2 and h3. Deeper levels become h3, in italics where two levels share it. All are bold. The portal shows body text at 17.92px, h3 at 18px and h4 at 16px, so `####` headings would be smaller than the body text.
 
 ## Local .md file support
