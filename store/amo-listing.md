@@ -63,7 +63,7 @@ WHAT IS PRESERVED
 • Partial selections keep only what you selected, with the surrounding structure they need
 • Line numbers, outlines, code labels and other text the page marks as not selectable are left out, as in an ordinary copy
 
-YOUR CHOICE OF OUTPUT (about:addons → Boksa → Options)
+YOUR CHOICE OF OUTPUT (right-click the toolbar button, or about:addons → Boksa → Options)
 • Backgrounds: keep all, keep only code backgrounds, or none — very light text meant for a dark page switches to the editor's text colour
 • Paste target: Salesforce comments that are also shown in the Red Hat Customer Portal (the default), Salesforce Lightning rich-text fields (case comments, email), or any editor
 • In both Salesforce targets, callouts such as [!NOTE] become titled quotes with an icon, task lists get clear done and not-done marks, and x², H₂O, definition lists and underlines come through
@@ -156,7 +156,7 @@ Boksa copies the user's selection on a rendered Markdown page as rich HTML. Ther
 
 It runs only on a user action: the toolbar button or the Ctrl+Shift+9 / Ctrl+Shift+8 command (Control on macOS). background.js then uses activeTab + scripting to inject color.js and copy.js into that one tab; copy.js reads the selection and its computed styles, builds sanitised HTML in memory and writes it with the clipboard (clipboardWrite). It never reads the clipboard.
 
-No network requests, no remote code, no analytics. storage.sync holds only the options-page choices. host_permissions file:///* lets it work on local Markdown files opened as file:// URLs.
+No network requests, no remote code, no analytics. storage.sync holds only the copy options. contextMenus puts those options in the toolbar button's own right-click menu (action context only). host_permissions file:///* lets it work on local Markdown files opened as file:// URLs.
 
 To test: open any rendered Markdown page (for example https://github.com/sungju/boksa-extension), select some text, press Ctrl+Shift+9 or click the toolbar button, and paste into a rich-text editor. A green "Copied with styles" message and an OK badge confirm the copy.
 ```

@@ -55,3 +55,73 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   tab ||= (await chrome.tabs.query({active: true, currentWindow: true}))[0];
   await copy(tab);
 });
+
+// Must match the defaults in copy.js, which are what an empty storage means.
+const defaults = {target: 'portal', backgrounds: 'all', textBackgrounds: 'keep', softLighten: 92, softSaturation: 35,
+  codeBlocks: 'standard', highlight: true, fonts: 'page'};
+// The copy options as submenus of the toolbar button's right-click menu, worded
+// as on the options page. The sliders have no menu form and stay on that page.
+// Chrome shows at most six items at the top level of this menu.
+const menu = [
+  {key: 'target', title: 'optTarget', choices: {generic: 'optTargetGeneric', salesforce: 'optTargetSalesforce', portal: 'optTargetPortal'}},
+  {key: 'backgrounds', title: 'optBackgrounds', choices: {all: 'optBgAll', code: 'optBgCode', none: 'optBgNone'}},
+  {key: 'textBackgrounds', title: 'optTextBg', choices: {keep: 'optTextBgKeep', soft: 'optTextBgSoft', none: 'optTextBgNone'}},
+  {key: 'codeBlocks', title: 'optCode', choices: {standard: 'optCodeStandard', robust: 'optCodeRobust'}, toggles: {highlight: 'optHighlight'}},
+  {key: 'fonts', title: 'optFonts', choices: {page: 'optFontsPage', editor: 'optFontsEditor'}}
+];
+// Callbacks, since these calls return promises only from Chrome 123. Reading
+// lastError keeps an item that is not there yet from being logged as an error.
+const menuCall = (method, ...args) => new Promise(resolve =>
+  chrome.contextMenus[method](...args, () => { void chrome.runtime.lastError; resolve(); }));
+// A stored value copy.js would not accept shows as the default it falls back to.
+async function current() {
+  const saved = await chrome.storage.sync.get(defaults).catch(() => defaults);
+  const options = {...defaults};
+  for (const {key, choices, toggles = {}} of menu) {
+    if (Object.hasOwn(choices, saved[key])) options[key] = saved[key];
+    for (const name of Object.keys(toggles)) if (typeof saved[name] === 'boolean') options[name] = saved[name];
+  }
+  return options;
+}
+async function buildMenu() {
+  const options = await current();
+  await menuCall('removeAll');
+  const add = item => menuCall('create', {contexts: ['action'], ...item});
+  for (const {key, title, choices, toggles} of menu) {
+    await add({id: key, title: t(title)});
+    for (const [value, label] of Object.entries(choices)) {
+      await add({id: `${key}:${value}`, parentId: key, type: 'radio', title: t(label), checked: options[key] === value});
+    }
+    if (!toggles) continue;
+    await add({id: `${key}-line`, parentId: key, type: 'separator'});
+    for (const [name, label] of Object.entries(toggles)) {
+      await add({id: name, parentId: key, type: 'checkbox', title: t(label), checked: options[name]});
+    }
+  }
+}
+async function checkMenu() {
+  const options = await current();
+  for (const {key, toggles = {}} of menu) {
+    await menuCall('update', `${key}:${options[key]}`, {checked: true});
+    for (const name of Object.keys(toggles)) await menuCall('update', name, {checked: options[name]});
+  }
+}
+// One at a time: two overlapping rebuilds would create every item twice.
+let menuWork = Promise.resolve();
+const queueMenu = work => { menuWork = menuWork.then(work).catch(() => {}); return menuWork; };
+
+// Firefox for Android has no context menus; copying must still work there.
+if (chrome.contextMenus) {
+  chrome.runtime.onInstalled.addListener(() => queueMenu(buildMenu));
+  // Also at startup, as the browser's language or the synced options may have
+  // changed while it was closed.
+  chrome.runtime.onStartup.addListener(() => queueMenu(buildMenu));
+  // Keeps the ticks in step with the options page and other synced devices.
+  chrome.storage.onChanged.addListener((changes, area) => { if (area === 'sync') queueMenu(checkMenu); });
+  chrome.contextMenus.onClicked.addListener(async info => {
+    const [key, value] = String(info.menuItemId).split(':');
+    try { await chrome.storage.sync.set({[key]: value ?? info.checked}); }
+    // The browser has already moved the tick, so put it back if nothing was saved.
+    catch { await queueMenu(checkMenu); }
+  });
+}

@@ -19,7 +19,7 @@ made-up text instead.
   Chrome does not let extensions run there.
 - **The paste looks different:** the default **Paste target** is Salesforce +
   Customer Portal. For any other editor choose **Any editor** in Boksa's options
-  (right-click the toolbar button → Options), or try another **Code blocks**
+  (right-click the toolbar button → Paste target), or try another **Code blocks**
   choice. Some editors remove styles whatever is pasted.
 
 The [README](https://github.com/sungju/boksa-extension#readme) has the full guide.
@@ -53,7 +53,7 @@ Privacy policy: [PRIVACY.md](https://github.com/sungju/boksa-extension/blob/main
 - **Chrome 내부 페이지, 웹 스토어, 다른 확장 프로그램의 페이지**는 복사할 수 없습니다.
   Chrome이 확장 프로그램의 실행을 막습니다.
 - **붙여넣은 모양이 다를 때:** **붙여넣을 곳**의 기본값은 Salesforce + 고객 포털입니다. 다른
-  편집기에서는 Boksa 옵션(툴바 버튼 우클릭 → 옵션)에서 **모든 편집기**를 고르거나
+  편집기에서는 Boksa 옵션(툴바 버튼 우클릭 → 붙여넣을 곳)에서 **모든 편집기**를 고르거나
   **코드 블록**을 바꿔 보세요. 어떤 편집기는 무엇을 붙여넣어도 스타일을 제거합니다.
 
 ## 함께 적어 주세요

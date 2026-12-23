@@ -1,6 +1,6 @@
 # Privacy Policy — Boksa
 
-**Effective date:** 25 November 2026
+**Effective date:** 23 December 2026
 **Publisher:** Sungju Kwon · https://github.com/sungju/boksa-extension
 **Contact:** https://github.com/sungju/boksa-extension/blob/main/SUPPORT.md
 
@@ -31,7 +31,7 @@ and is discarded as soon as it completes.
 - It does not collect, record, or profile anything you browse, select, or copy.
 - It does not send any data anywhere. The extension makes no network requests.
 - It stores no page content. The only thing it keeps is your copy settings
-  (the choices on its options page), saved with `chrome.storage.sync`. If
+  (the choices on its options page and in its button's menu), saved with `chrome.storage.sync`. If
   Chrome Sync is on, Chrome carries them to your other devices through your
   Google account, the same way it syncs your other browser settings; Sungju Kwon
   never receives them. No cookies, `localStorage`, or `IndexedDB` are used.
@@ -47,6 +47,7 @@ and is discarded as soon as it completes.
 |---|---|
 | `activeTab` | Temporary access to the one tab you invoked Boksa on, granted by your click or shortcut and used only for that copy. Chrome ends it when the tab goes to another site or is closed. |
 | `scripting` | Runs the copy routine in that tab to read the selection and its styles. |
+| `contextMenus` | Adds your copy settings to the right-click menu of Boksa's own toolbar button. Adds nothing to the menus of web pages. |
 | `clipboardWrite` | Places the formatted result on your clipboard. Grants no read access. |
 | `storage` | Saves your copy settings (paste target, backgrounds, text backgrounds, code blocks, syntax colours, fonts). Nothing from any page is ever written to it. |
 | `host_permissions: file:///*` | Lets Boksa work on local Markdown files opened as `file:///…`. Chrome only exposes the per-extension **Allow access to file URLs** toggle to extensions that declare this, and the toggle is **off** until you turn it on yourself. |
@@ -93,7 +94,7 @@ Questions about this policy: https://github.com/sungju/boksa-extension/blob/main
 
 # 개인정보처리방침 — Boksa
 
-**시행일:** 2026년 11월 25일
+**시행일:** 2026년 12월 23일
 **제공자:** Sungju Kwon · https://github.com/sungju/boksa-extension
 **문의:** https://github.com/sungju/boksa-extension/blob/main/SUPPORT.md
 
@@ -116,7 +117,7 @@ Boksa는 사용자가 단축키를 누르거나 툴바 버튼을 클릭해 **명
 
 - 열람·선택·복사한 내용을 수집하거나 기록하거나 프로파일링하지 않습니다.
 - 데이터를 외부로 전송하지 않습니다. 확장 프로그램은 네트워크 요청을 하지 않습니다.
-- 페이지 내용은 저장하지 않습니다. 저장하는 것은 설정 페이지의 복사 옵션
+- 페이지 내용은 저장하지 않습니다. 저장하는 것은 설정 페이지와 툴바 버튼 메뉴의 복사 옵션
   선택값뿐이며 `chrome.storage.sync`에 보관합니다. Chrome 동기화가 켜져 있으면
   다른 브라우저 설정과 마찬가지로 Chrome이 Google 계정을 통해 다른 기기로
   동기화하며, Sungju Kwon은 이 설정을 받지 않습니다. 쿠키, `localStorage`,
@@ -132,6 +133,7 @@ Boksa는 사용자가 단축키를 누르거나 툴바 버튼을 클릭해 **명
 |---|---|
 | `activeTab` | 사용자가 실행한 바로 그 탭에 대한 일시적 접근. 클릭이나 단축키로 부여되며 그 복사에만 사용합니다. 탭이 다른 사이트로 이동하거나 닫히면 Chrome이 접근을 끝냅니다. |
 | `scripting` | 해당 탭에서 복사 로직을 실행해 선택 영역과 스타일을 읽습니다. |
+| `contextMenus` | Boksa 툴바 버튼의 우클릭 메뉴에 복사 설정을 넣습니다. 웹 페이지의 메뉴에는 아무것도 추가하지 않습니다. |
 | `clipboardWrite` | 변환된 결과를 클립보드에 기록합니다. 읽기 권한은 없습니다. |
 | `storage` | 복사 설정(붙여넣을 곳, 배경색, 글자 배경, 코드 블록, 구문 강조, 글꼴)을 저장합니다. 페이지의 내용은 기록하지 않습니다. |
 | `host_permissions: file:///*` | `file:///…`로 열린 로컬 Markdown 파일에서 동작하기 위해 필요합니다. Chrome은 이 선언이 있는 확장 프로그램에만 **파일 URL에 대한 액세스 허용** 토글을 노출하며, 이 토글은 사용자가 직접 켜기 전까지 꺼져 있습니다. |

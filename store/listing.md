@@ -44,7 +44,7 @@ WHAT IS PRESERVED
 • Partial selections keep only what you selected, with the surrounding structure they need
 • Line numbers, outlines, code labels and other text the page marks as not selectable are left out, as in an ordinary copy
 
-YOUR CHOICE OF OUTPUT (right-click the toolbar button → Options)
+YOUR CHOICE OF OUTPUT (right-click the toolbar button)
 • Backgrounds: keep all, keep only code backgrounds, or none — very light text meant for a dark page switches to the editor's text colour
 • Paste target: Salesforce comments that are also shown in the Red Hat Customer Portal (the default), Salesforce Lightning rich-text fields (case comments, email), or any editor
 • In both Salesforce targets, callouts such as [!NOTE] become titled quotes with an icon, task lists get clear done and not-done marks, and x², H₂O, definition lists and underlines come through
@@ -97,7 +97,7 @@ Boksa는 렌더링된 Markdown에서 선택한 부분을 페이지의 계산된 
 • 일부만 선택하면 선택한 부분만, 필요한 상위 구조와 함께 복사
 • 줄 번호, 목차, 코드 블록 이름표처럼 페이지가 선택할 수 없게 표시한 글자는 일반 복사처럼 제외
 
-원하는 결과물 선택 (툴바 버튼 우클릭 → 옵션)
+원하는 결과물 선택 (툴바 버튼 우클릭)
 • 배경색: 모두 유지, 코드 배경만 유지, 사용 안 함 — 어두운 페이지의 아주 밝은 글자는 편집기의 글자색으로 바뀜
 • 붙여넣을 곳: Red Hat 고객 포털에도 표시되는 Salesforce 댓글(기본값), Salesforce Lightning 서식 입력란(케이스 댓글, 이메일), 또는 모든 편집기
 • 두 Salesforce 대상에서는 [!NOTE] 같은 콜아웃이 아이콘과 제목이 있는 인용문이 되고, 작업 목록은 완료와 미완료가 뚜렷이 표시되며, x², H₂O, 정의 목록, 밑줄도 유지됩니다
@@ -144,7 +144,8 @@ Copies the user's current selection on a rendered Markdown page (or the whole pa
 |---|---|
 | `activeTab` | Grants temporary access to the tab the user invokes Boksa on (toolbar click or keyboard shortcut) so the selected content (or the whole page, if nothing is selected) can be read. Boksa uses it only for that copy; Chrome ends the access when the tab goes to another site or is closed. |
 | `scripting` | Injects the copy routine into that active tab on demand to read the selection and its computed styles and build the HTML. Nothing is injected without a user action. |
-| `storage` | Saves the user's copy settings from the options page (paste target, background, text background, code block, highlighting and font choices). No page content or browsing data is ever stored. |
+| `contextMenus` | Adds the user's copy settings (paste target, backgrounds and so on) to the right-click menu of Boksa's own toolbar button, so they can be changed without opening the options page. Uses the `action` context only; nothing is added to web page menus. |
+| `storage` | Saves the user's copy settings from the options page and the toolbar button's menu (paste target, background, text background, code block, highlighting and font choices). No page content or browsing data is ever stored. |
 | `clipboardWrite` | Writes the formatted HTML and plain text of the selection to the clipboard, which is the extension's single purpose. The clipboard is never read. |
 | Host permission `file:///*` | Needed so users can copy from local Markdown files opened as file:/// URLs. Chrome only offers the "Allow access to file URLs" toggle to extensions that declare it; the toggle stays off until the user enables it. No http/https hosts are requested. |
 | Remote code | No. All code ships in the package; nothing is fetched or evaluated at runtime. |

@@ -1,6 +1,7 @@
 // Run: npm install --no-save playwright && node tests/run.cjs
 const {chromium} = require('playwright');
 const fs = require('node:fs');
+const vm = require('node:vm');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
@@ -67,6 +68,7 @@ function checkPackaging() {
   const defaultsIn = file => JSON.parse(/const defaults = (\{[^}]+\})/.exec(
     fs.readFileSync(path.join(root, file), 'utf8'))[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
   assert.deepEqual(defaultsIn('options.js'), defaultsIn('copy.js'), 'options.js and copy.js disagree on defaults');
+  assert.deepEqual(defaultsIn('background.js'), defaultsIn('copy.js'), 'background.js and copy.js disagree on defaults');
   assert(manifest.permissions.includes('storage') && manifest.options_ui?.page === 'options.html',
     'the options page needs storage and an options_ui entry');
   console.log('PASS option defaults agree and the options page is declared'); passed++;
@@ -84,6 +86,95 @@ function checkPackaging() {
   console.log('PASS privacy policy copies agree on their effective date'); passed++;
 }
 
+// background.js against a stand-in for the extension API that keeps menu items
+// the way the browser does: create fails on a repeated id, a radio clears its
+// siblings.
+async function checkMenu() {
+  const source = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
+  function load({saved = {}, menus = true} = {}) {
+    const listeners = {}, items = new Map(), store = {...saved}, state = {failSet: false, errors: []};
+    const event = name => ({addListener: fn => { listeners[name] = fn; }});
+    const pick = item => {
+      if (item.type === 'radio' && item.checked) for (const other of items.values()) {
+        if (other !== item && other.type === 'radio' && other.parentId === item.parentId) other.checked = false;
+      }
+    };
+    const later = done => setTimeout(done, 0);
+    const chrome = {
+      i18n: {getMessage: key => key},
+      runtime: {onInstalled: event('installed'), onStartup: event('startup')},
+      action: {onClicked: event('action')}, commands: {onCommand: event('command')},
+      storage: {onChanged: event('changed'), sync: {
+        get: async wanted => ({...wanted, ...store}),
+        set: async change => {
+          if (state.failSet) throw new Error('quota');
+          Object.assign(store, change); listeners.changed?.(change, 'sync');
+        }
+      }}
+    };
+    if (menus) chrome.contextMenus = {
+      onClicked: event('menu'),
+      removeAll: done => later(() => { items.clear(); done(); }),
+      create: (item, done) => later(() => {
+        if (items.has(item.id)) state.errors.push(`duplicate ${item.id}`);
+        items.set(item.id, item); pick(item); done();
+      }),
+      update: (id, change, done) => later(() => {
+        if (!items.has(id)) state.errors.push(`no item ${id}`);
+        else pick(Object.assign(items.get(id), change));
+        done();
+      })
+    };
+    vm.runInNewContext(source, {chrome, setTimeout});
+    const ticked = () => [...items.values()].filter(item => item.checked).map(item => item.id);
+    // A click moves the tick first, then reports it.
+    const click = async id => {
+      const item = items.get(id);
+      item.checked = item.type === 'radio' ? true : !item.checked; pick(item);
+      await listeners.menu({menuItemId: id, checked: item.checked});
+      await new Promise(done => setTimeout(done, 100));
+    };
+    return {listeners, items, store, state, ticked, click};
+  }
+  const standard = ['target:portal', 'backgrounds:all', 'textBackgrounds:keep', 'codeBlocks:standard', 'highlight', 'fonts:page'];
+
+  const fresh = load();
+  // Both events can fire for one start.
+  await Promise.all([fresh.listeners.installed(), fresh.listeners.startup()]);
+  assert.deepEqual(fresh.ticked(), standard, 'an empty storage does not show the defaults');
+  const all = [...fresh.items.values()];
+  assert(all.filter(item => !item.parentId).length <= 6, 'Chrome drops top-level items past the sixth');
+  assert(all.every(item => item.contexts.join() === 'action'), 'an item would show outside the toolbar button');
+  // The menu must offer exactly what the options page does, sliders aside.
+  const optionsPage = fs.readFileSync(path.join(root, 'options.html'), 'utf8');
+  const offered = [...optionsPage.matchAll(/type="radio" name="(\w+)" value="(\w+)"><span class="name" data-i18n="(\w+)"/g)].map(m => `${m[1]}:${m[2]} ${m[3]}`)
+    .concat([...optionsPage.matchAll(/type="checkbox" name="(\w+)"><span class="name" data-i18n="(\w+)"/g)].map(m => `${m[1]} ${m[2]}`));
+  assert.deepEqual(all.filter(item => ['radio', 'checkbox'].includes(item.type)).map(item => `${item.id} ${item.title}`).sort(),
+    offered.sort(), 'the menu and the options page offer different choices');
+
+  await fresh.click('target:generic');
+  await fresh.click('highlight');
+  assert.deepEqual(fresh.store, {target: 'generic', highlight: false}, 'a click did not save its option');
+  assert.deepEqual(fresh.ticked(), ['target:generic', 'backgrounds:all', 'textBackgrounds:keep', 'codeBlocks:standard', 'fonts:page']);
+  fresh.state.failSet = true;
+  await fresh.click('fonts:editor');
+  assert(fresh.ticked().includes('fonts:page') && !fresh.ticked().includes('fonts:editor'), 'a choice that was not saved stays ticked');
+  // What the options page's Restore defaults does.
+  for (const key of Object.keys(fresh.store)) delete fresh.store[key];
+  await fresh.listeners.changed({}, 'sync');
+  await new Promise(done => setTimeout(done, 100));
+  assert.deepEqual(fresh.ticked(), standard, 'the ticks do not follow the options page');
+  assert.deepEqual(fresh.state.errors, []);
+
+  const odd = load({saved: {target: 'toString', highlight: 'yes', fonts: 'editor'}});
+  await odd.listeners.installed();
+  assert.deepEqual(odd.ticked(), [...standard.slice(0, 5), 'fonts:editor'], 'unknown stored values do not show as defaults');
+
+  const android = load({menus: false});
+  assert(android.listeners.action && android.listeners.command, 'without context menus the copy is not wired up');
+  console.log('PASS the toolbar button menu shows, saves and follows the copy options'); passed++;
+}
+
 // Install the clipboard mock, then run copy.js and collect both flavours.
 const mock = () => {
   document.execCommand = () => {
@@ -99,6 +190,7 @@ const collapse = value => value.replace(/\s+/gu, '').replace(/[\u2611\u2610]/g, 
 
 (async () => {
   checkPackaging();
+  await checkMenu();
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   const page = await browser.newPage();
   // Checks that name no target are about the any-editor output, not the default.

@@ -159,7 +159,9 @@ In Firefox, open `about:addons`, choose **Manage Extension Shortcuts** from the 
 
 ## Copy options
 
-Right-click the Boksa toolbar button and choose **Options**, or open **Extension options** from the Details page at `chrome://extensions`. Changes are saved at once and apply from the next copy. The defaults are Salesforce + Customer Portal, Keep all, Keep, Standard, highlighting on and Page fonts. Until 1.6.4 the default paste target was Any editor; a target you chose yourself is kept.
+Clicking the Boksa toolbar button copies. Right-clicking it opens a menu with the choices below, ticked as they are now set: pick one and it applies from the next copy.
+
+The settings page has the same choices with an explanation of each, plus the two **Soften** sliders. To open it, right-click the toolbar button and choose **Options** (in Firefox, **Manage Extension**, then the **Options** tab), or open **Extension options** from the Details page at `chrome://extensions`. Changes are saved at once and apply from the next copy. The defaults are Salesforce + Customer Portal, Keep all, Keep, Standard, highlighting on and Page fonts. Until 1.6.4 the default paste target was Any editor; a target you chose yourself is kept.
 
 | Option | Choices | Description |
 |---|---|---|
@@ -290,8 +292,9 @@ One copy writes `text/html` and `text/plain` to the clipboard together. The plai
 
 - `activeTab`: temporary access to the current tab when the user runs the shortcut or button
 - `scripting`: runs the copy code in that tab
+- `contextMenus`: adds the copy options to the toolbar button's right-click menu, and nothing to the menus of web pages
 - `clipboardWrite`: writes to the clipboard (no read permission)
-- `storage`: saves the copy options from the settings page (page content is not stored)
+- `storage`: saves the copy options from the settings page and the button's menu (page content is not stored)
 - `host_permissions: file:///*`: support for local file URLs. Actual access needs the user to allow access to file URLs.
 
 `file:///*` in `host_permissions` cannot be removed. Chrome offers the **Allow access to file URLs** toggle only to extensions that declare file access in the manifest, and without that declaration `activeTab` alone cannot reach `file:///` pages, so the local Markdown workflow would not work. The toggle itself is off by default and the user has to turn it on.
@@ -335,7 +338,7 @@ npm install --no-save playwright
 node tests/run.cjs
 ```
 
-The automated checks run in the real Chrome engine. They include: complete translation files and icon assets, matching effective dates in both copies of the privacy policy, strings resolved through `chrome.i18n`, partial heading selection, inline structure and links, list numbering, quotes, code colours and whitespace, tables, removal of unsafe HTML, omission of layout properties, task list state, empty cells, blocking of scripts and styles inside SVG, blocking of hidden text, blocking of `<title>` leaks, empty list items, selection boundaries, the `start` attribute, `data:` images, image alt text and size, light and dark canvases, whole-document selection, deeply nested list performance, the amount of inline style, the Async Clipboard fallback and empty selections, as well as the copy options and paste targets.
+The automated checks run in the real Chrome engine. They include: complete translation files and icon assets, matching effective dates in both copies of the privacy policy, strings resolved through `chrome.i18n`, partial heading selection, inline structure and links, list numbering, quotes, code colours and whitespace, tables, removal of unsafe HTML, omission of layout properties, task list state, empty cells, blocking of scripts and styles inside SVG, blocking of hidden text, blocking of `<title>` leaks, empty list items, selection boundaries, the `start` attribute, `data:` images, image alt text and size, light and dark canvases, whole-document selection, deeply nested list performance, the amount of inline style, the Async Clipboard fallback and empty selections, as well as the copy options, the toolbar button's menu and the paste targets.
 
 The checks assert that the visible characters of both clipboard formats (`text/html` and `text/plain`) match. A difference between the two is the sign that content the user cannot see is travelling in the HTML alone.
 
@@ -345,7 +348,7 @@ Clipboard transport is mocked in the tests. Running the shortcut in an installed
 
 - `manifest.json`: Manifest V3, permissions, shortcuts, icons
 - `tools/build-firefox.cjs`: writes the Firefox package from the same files
-- `background.js`: handles the shortcut and button, shows success and errors
+- `background.js`: handles the shortcut, the button and its menu, shows success and errors
 - `copy.js`: extracts the selection, inlines styles, writes the clipboard
 - `_locales/en`, `_locales/ko`: every string a user sees
 - `icons/`: extension icons at 16, 32, 48 and 128 (included in the package)

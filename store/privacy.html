@@ -39,7 +39,7 @@ footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); co
 
 <section id="en" lang="en">
 <h1>Privacy Policy — Boksa</h1>
-<p class="meta">Effective 25 November 2026 · Sungju Kwon</p>
+<p class="meta">Effective 23 December 2026 · Sungju Kwon</p>
 <p class="switch"><strong>English</strong> · <a href="#ko">한국어</a></p>
 
 <div class="lede">
@@ -54,7 +54,7 @@ footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); co
 <ul>
 <li>It does not collect, record, or profile anything you browse, select, or copy.</li>
 <li>It does not send any data anywhere. The extension makes no network requests.</li>
-<li>It stores no page content. The only thing it keeps is your copy settings (the choices on its options page), saved with <code>chrome.storage.sync</code>. If Chrome Sync is on, Chrome carries them to your other devices through your Google account, the same way it syncs your other browser settings; Sungju Kwon never receives them. No cookies, <code>localStorage</code>, or <code>IndexedDB</code> are used.</li>
+<li>It stores no page content. The only thing it keeps is your copy settings (the choices on its options page and in its button's menu), saved with <code>chrome.storage.sync</code>. If Chrome Sync is on, Chrome carries them to your other devices through your Google account, the same way it syncs your other browser settings; Sungju Kwon never receives them. No cookies, <code>localStorage</code>, or <code>IndexedDB</code> are used.</li>
 <li>It does not <strong>read</strong> your clipboard. The <code>clipboardWrite</code> permission grants write access only.</li>
 <li>It contains no analytics, telemetry, crash reporting, or advertising code.</li>
 <li>It loads no remote code. All logic ships inside the extension package.</li>
@@ -66,6 +66,7 @@ footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); co
 <tr><th>Permission</th><th>Why it is needed</th></tr>
 <tr><td><code>activeTab</code></td><td>Temporary access to the one tab you invoked Boksa on, granted by your click or shortcut and used only for that copy. Chrome ends it when the tab goes to another site or is closed.</td></tr>
 <tr><td><code>scripting</code></td><td>Runs the copy routine in that tab to read the selection and its styles.</td></tr>
+<tr><td><code>contextMenus</code></td><td>Adds your copy settings to the right-click menu of Boksa's own toolbar button. Adds nothing to the menus of web pages.</td></tr>
 <tr><td><code>clipboardWrite</code></td><td>Places the formatted result on your clipboard. Grants no read access.</td></tr>
 <tr><td><code>storage</code></td><td>Saves your copy settings (paste target, backgrounds, text backgrounds, code blocks, syntax colours, fonts). Nothing from any page is ever written to it.</td></tr>
 <tr><td><code>host_permissions: file:///*</code></td><td>Lets Boksa work on local Markdown files opened as <code>file:///…</code>. Chrome only exposes the per-extension <strong>Allow access to file URLs</strong> toggle to extensions that declare this, and the toggle is <strong>off</strong> until you turn it on yourself.</td></tr>
@@ -91,7 +92,7 @@ footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); co
 
 <section id="ko" lang="ko">
 <h1 style="margin-top:72px">개인정보처리방침 — Boksa</h1>
-<p class="meta">2026년 11월 25일 시행 · Sungju Kwon</p>
+<p class="meta">2026년 12월 23일 시행 · Sungju Kwon</p>
 <p class="switch"><a href="#en">English</a> · <strong>한국어</strong></p>
 
 <div class="lede">
@@ -106,7 +107,7 @@ footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); co
 <ul>
 <li>열람·선택·복사한 내용을 수집하거나 기록하거나 프로파일링하지 않습니다.</li>
 <li>데이터를 외부로 전송하지 않습니다. 확장 프로그램은 네트워크 요청을 하지 않습니다.</li>
-<li>페이지 내용은 저장하지 않습니다. 저장하는 것은 설정 페이지의 복사 옵션 선택값뿐이며 <code>chrome.storage.sync</code>에 보관합니다. Chrome 동기화가 켜져 있으면 다른 브라우저 설정과 마찬가지로 Chrome이 Google 계정을 통해 다른 기기로 동기화하며, Sungju Kwon은 이 설정을 받지 않습니다. 쿠키, <code>localStorage</code>, <code>IndexedDB</code>는 사용하지 않습니다.</li>
+<li>페이지 내용은 저장하지 않습니다. 저장하는 것은 설정 페이지와 툴바 버튼 메뉴의 복사 옵션 선택값뿐이며 <code>chrome.storage.sync</code>에 보관합니다. Chrome 동기화가 켜져 있으면 다른 브라우저 설정과 마찬가지로 Chrome이 Google 계정을 통해 다른 기기로 동기화하며, Sungju Kwon은 이 설정을 받지 않습니다. 쿠키, <code>localStorage</code>, <code>IndexedDB</code>는 사용하지 않습니다.</li>
 <li>클립보드를 <strong>읽지</strong> 않습니다. <code>clipboardWrite</code> 권한은 쓰기 전용입니다.</li>
 <li>분석, 텔레메트리, 오류 수집, 광고 코드가 없습니다.</li>
 <li>원격 코드를 불러오지 않습니다. 모든 로직은 확장 프로그램 패키지 안에 있습니다.</li>
@@ -118,6 +119,7 @@ footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); co
 <tr><th>권한</th><th>필요한 이유</th></tr>
 <tr><td><code>activeTab</code></td><td>사용자가 실행한 바로 그 탭에 대한 일시적 접근. 클릭이나 단축키로 부여되며 그 복사에만 사용합니다. 탭이 다른 사이트로 이동하거나 닫히면 Chrome이 접근을 끝냅니다.</td></tr>
 <tr><td><code>scripting</code></td><td>해당 탭에서 복사 로직을 실행해 선택 영역과 스타일을 읽습니다.</td></tr>
+<tr><td><code>contextMenus</code></td><td>Boksa 툴바 버튼의 우클릭 메뉴에 복사 설정을 넣습니다. 웹 페이지의 메뉴에는 아무것도 추가하지 않습니다.</td></tr>
 <tr><td><code>clipboardWrite</code></td><td>변환된 결과를 클립보드에 기록합니다. 읽기 권한은 없습니다.</td></tr>
 <tr><td><code>storage</code></td><td>복사 설정(붙여넣을 곳, 배경색, 글자 배경, 코드 블록, 구문 강조, 글꼴)을 저장합니다. 페이지의 내용은 기록하지 않습니다.</td></tr>
 <tr><td><code>host_permissions: file:///*</code></td><td><code>file:///…</code>로 열린 로컬 Markdown 파일에서 동작하기 위해 필요합니다. Chrome은 이 선언이 있는 확장 프로그램에만 <strong>파일 URL에 대한 액세스 허용</strong> 토글을 노출하며, 이 토글은 사용자가 직접 켜기 전까지 꺼져 있습니다.</td></tr>
