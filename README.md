@@ -9,7 +9,7 @@ Boksa runs in Chrome and Firefox from the same source.
 | | Chrome | Firefox |
 |---|---|---|
 | Version | 109 or later | 140 or later |
-| From a store | the Chrome Web Store (search for "Boksa") | addons.mozilla.org, once Mozilla has reviewed it |
+| From a store | the Chrome Web Store (search for "Boksa") | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/boksa-markdown-rich-copy/) |
 | Signed download | none needed | a signed `.xpi` from [GitHub Releases](https://github.com/sungju/boksa-extension/releases/latest) (see [Install the signed download](#install-the-signed-download-in-firefox)) |
 | From source | load the folder as it is; nothing to build | build the Firefox package with one command, then load it |
 | A source install survives a browser restart | yes | no, unless the package is signed (see [Keeping it installed](#keeping-it-installed-in-firefox)) |
@@ -103,7 +103,7 @@ restart, repeat steps 2 and 3 and set the options again.
 #### Keeping it installed in Firefox
 Release Firefox installs an add-on permanently only if Mozilla has signed it:
 
-- **From addons.mozilla.org**, once the listing is live: install it there and it updates itself.
+- **From [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/boksa-markdown-rich-copy/)**: install it there and it updates itself.
 - **A signed `.xpi`:** download it from [GitHub Releases](https://github.com/sungju/boksa-extension/releases/latest)
   and install it as in [Install the signed download](#install-the-signed-download-in-firefox).
 - **Firefox Developer Edition or Nightly** (and, by Mozilla's older notes, ESR) can install an unsigned
